@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Ambiental — Questionários 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f1eb;
+    --surface: #ffffff;
+    --surface2: #ede9e0;
+    --ink: #1a1a18;
+    --ink2: #5a5850;
+    --ink3: #9a9488;
+    --accent: #2d5a3d;
+    --accent2: #c4622d;
+    --accent3: #1e3a5f;
+    --warn: #b85c1a;
+    --danger: #8b2020;
+    --ok: #2d5a3d;
+    --border: rgba(26,26,24,0.1);
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--ink);
+    color: #f4f1eb;
+    padding: 3rem 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.18;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: var(--accent2);
+    opacity: 0.12;
+  }
+
+  .header-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a0c8b0;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #f4f1eb;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: #8a8a80;
+    font-weight: 300;
+    position: relative;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    position: relative;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #f4f1eb;
+  }
+
+  .meta-label {
+    font-size: 11px;
+    color: #6a6a60;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .meta-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.1);
+    align-self: stretch;
+  }
+
+  main {
+    padding: 2.5rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.4rem;
+    border: 1px solid var(--border);
+  }
+
+  .card-label {
+    font-size: 11px;
+    color: var(--ink3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .card-value.small {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .card-value.danger { color: var(--danger); }
+  .card-value.warn { color: var(--warn); }
+  .card-value.ok { color: var(--ok); }
+
+  .chart-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .chart-desc {
+    font-size: 12px;
+    color: var(--ink3);
+    margin-bottom: 1.2rem;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    main { padding: 1.5rem; }
+    header { padding: 2rem 1.5rem; }
+    .two-col { grid-template-columns: 1fr; }
+    .header-meta { gap: 1.2rem; }
+    .meta-num { font-size: 20px; }
+  }
+
+  /* Heatmap */
+  .heatmap-wrap { overflow-x: auto; }
+  table.heat {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 11px;
+  }
+  table.heat th {
+    font-weight: 500;
+    color: var(--ink3);
+    padding: 3px 4px;
+    text-align: center;
+    font-size: 10px;
+  }
+  table.heat th.row-head {
+    text-align: left;
+    white-space: nowrap;
+    color: var(--ink2);
+  }
+  table.heat th.col-head {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    height: 80px;
+    vertical-align: bottom;
+    padding-bottom: 4px;
+    font-size: 10px;
+  }
+  table.heat td {
+    padding: 6px 4px;
+    text-align: center;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 10px;
+    min-width: 36px;
+  }
+
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--ink3);
+    align-items: center;
+  }
+
+  .legend-row span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 11px;
+    color: var(--ink3);
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Saúde Ambiental · 2026</div>
+  <h1>Painel de Problemas<br>Ambientais por Área</h1>
+  <p class="header-sub">Questionários realizados em março e abril de 2026</p>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-num">132</span>
+      <span class="meta-label">Visitas</span>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-item">
+      <span class="meta-num">11</span>
+      <span class="meta-label">Áreas</span>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-item">
+      <span class="meta-num">8</span>
+      <span class="meta-label">Indicadores</span>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-item">
+      <span class="meta-num">4</span>
+      <span class="meta-label">Datas</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-label" style="margin-top: 0.5rem;">Destaques gerais</div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-label">Problema mais frequente</div>
+      <div class="card-value small danger">Animais soltos</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Prevalência média</div>
+      <div class="card-value danger">46%</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Área mais crítica</div>
+      <div class="card-value small warn">Área 4, Micro 1</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sem rede de esgoto</div>
+      <div class="card-value warn">35%</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Área sem problemas</div>
+      <div class="card-value small ok">Área 6, Micro 2</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Menor criticidade</div>
+      <div class="card-value ok">2%</div>
+    </div>
+  </div>
+
+  <div class="section-label">Ranking de problemas — média ponderada por visitas</div>
+
+  <div class="chart-card">
+    <div class="chart-title">Frequência de cada problema (% das visitas)</div>
+    <div class="chart-desc">Média ponderada considerando o número de visitas em cada área</div>
+    <div class="chart-wrap" style="height: 300px;">
+      <canvas id="barChart" role="img" aria-label="Ranking de problemas por frequência média"></canvas>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Perfil geral — radar consolidado</div>
+      <div class="chart-desc">Média de todos os problemas combinados</div>
+      <div class="chart-wrap" style="height: 280px;">
+        <canvas id="radarChart" role="img" aria-label="Radar de problemas consolidados"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Índice de criticidade por área</div>
+      <div class="chart-desc">Média dos 8 indicadores por área</div>
+      <div class="chart-wrap" style="height: 280px;">
+        <canvas id="areaChart" role="img" aria-label="Criticidade por área"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Mapa de calor — problemas × áreas</div>
+
+  <div class="chart-card">
+    <div class="chart-title">Distribuição de problemas por área (%)</div>
+    <div class="chart-desc">Percentual de visitas em que cada problema foi identificado</div>
+    <div class="heatmap-wrap" id="heatmap"></div>
+    <div class="legend-row">
+      <span><span class="legend-swatch" style="background:#f7c1c1;"></span>≥ 75%</span>
+      <span><span class="legend-swatch" style="background:#fac775;"></span>50–74%</span>
+      <span><span class="legend-swatch" style="background:#faeeda;"></span>25–49%</span>
+      <span><span class="legend-swatch" style="background:#c0dd97;"></span>1–24%</span>
+      <span><span class="legend-swatch" style="background:#ede9e0; border:1px solid #d3d1c7;"></span>0%</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Dados coletados em março e abril de 2026 · 132 questionários · 11 áreas mapeadas
+</footer>
+
+<script>
+const areas = ['Entorno UBS','Área 2 M4','Área 2 M6','Área 4 M1','Área 4 M3','Área 4 M4','Área 4 M5','Área 6 M1','Área 6 M2','Área 6 M3','Área 6 M4'];
+const totals = [17,3,7,23,7,12,11,22,6,6,16];
+const totalVisits = totals.reduce((a,b)=>a+b,0);
+
+const problems = {
+  'Sem pavimentação':   [5.9,0,14.3,47.8,57.1,0,18.2,0,0,0,0],
+  'Água parada':        [11.8,0,14.3,56.5,14.3,0,0,18.2,0,16.7,12.5],
+  'Animais soltos':     [94.1,33.3,42.9,95.7,57.1,16.7,18.2,18.2,0,66.7,56.2],
+  'Entulho/descarte':   [58.8,0,42.9,56.5,28.6,8.3,0,90.9,0,16.7,12.5],
+  'Acúmulo de lixo':    [35.3,0,14.3,30.4,28.6,25,27.3,36.4,0,16.7,0],
+  'Queimadas':          [23.5,0,28.6,56.5,57.1,83.3,45.5,54.5,0,16.7,18.8],
+  'Terreno baldio':     [41.2,100,42.9,78.3,57.1,58.3,63.6,45.5,0,16.7,18.8],
+  'Sem rede de esgoto': [11.8,100,28.6,21.7,28.6,58.3,72.7,4.5,16.7,0,6.2],
+};
+
+const pNames = Object.keys(problems);
+
+const weighted = pNames.map(p => {
+  const vals = problems[p];
+  const sum = vals.reduce((acc,v,i) => acc + v*totals[i], 0);
+  return Math.round(sum/totalVisits*10)/10;
+});
+
+const criticality = areas.map((a,i) =>
+  Math.round(pNames.reduce((acc,p) => acc+problems[p][i], 0)/pNames.length*10)/10
+);
+
+// Bar chart
+const sorted = [...pNames.map((p,i)=>({p,w:weighted[i]}))].sort((a,b)=>b.w-a.w);
+const barColors = sorted.map(d => d.w>=50?'#8b2020':d.w>=30?'#b85c1a':'#2d5a3d');
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: sorted.map(d=>d.p),
+    datasets: [{ data: sorted.map(d=>d.w), backgroundColor: barColors, borderRadius: 5 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x}% das visitas` } }
+    },
+    scales: {
+      x: { min:0, max:100, ticks:{ callback:v=>v+'%', font:{size:11}, color:'#9a9488' }, grid:{ color:'rgba(26,26,24,0.06)' } },
+      y: { ticks:{ font:{size:11}, color:'#5a5850' }, grid:{ display:false } }
+    }
+  }
+});
+
+// Radar
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: pNames,
+    datasets: [{
+      label: 'Média geral',
+      data: weighted,
+      backgroundColor: 'rgba(45,90,61,0.12)',
+      borderColor: '#2d5a3d',
+      pointBackgroundColor: '#2d5a3d',
+      pointRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        min:0, max:100,
+        ticks:{ stepSize:25, callback:v=>v+'%', font:{size:9}, color:'#9a9488', backdropColor:'transparent' },
+        pointLabels:{ font:{size:10}, color:'#5a5850' },
+        grid:{ color:'rgba(26,26,24,0.08)' },
+        angleLines:{ color:'rgba(26,26,24,0.08)' }
+      }
+    }
+  }
+});
+
+// Area criticality
+const critSorted = [...areas.map((a,i)=>({a,c:criticality[i],t:totals[i]}))].sort((a,b)=>b.c-a.c);
+const critColors = critSorted.map(d => d.c>=50?'#8b2020':d.c>=35?'#b85c1a':d.c>=20?'#c4622d':'#2d5a3d');
+
+new Chart(document.getElementById('areaChart'), {
+  type: 'bar',
+  data: {
+    labels: critSorted.map(d=>`${d.a} (n=${d.t})`),
+    datasets: [{ data: critSorted.map(d=>d.c), backgroundColor: critColors, borderRadius: 5 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` Índice: ${ctx.parsed.x}%` } }
+    },
+    scales: {
+      x: { min:0, max:100, ticks:{ callback:v=>v+'%', font:{size:11}, color:'#9a9488' }, grid:{ color:'rgba(26,26,24,0.06)' } },
+      y: { ticks:{ font:{size:10}, color:'#5a5850' }, grid:{ display:false } }
+    }
+  }
+});
+
+// Heatmap
+function heatStyle(v) {
+  if (v >= 75) return { bg:'#f7c1c1', color:'#501313' };
+  if (v >= 50) return { bg:'#fac775', color:'#412402' };
+  if (v >= 25) return { bg:'#faeeda', color:'#633806' };
+  if (v > 0)   return { bg:'#c0dd97', color:'#173404' };
+  return { bg:'#ede9e0', color:'#9a9488' };
+}
+
+let html = `<table class="heat"><thead><tr><th class="row-head">Problema</th>`;
+areas.forEach(a => { html += `<th class="col-head">${a}</th>`; });
+html += `</tr></thead><tbody>`;
+
+pNames.forEach(p => {
+  html += `<tr><th class="row-head">${p}</th>`;
+  problems[p].forEach(v => {
+    const s = heatStyle(v);
+    html += `<td style="background:${s.bg};color:${s.color}">${v>0?Math.round(v)+'%':'–'}</td>`;
+  });
+  html += `</tr>`;
+});
+
+html += `</tbody></table>`;
+document.getElementById('heatmap').innerHTML = html;
+</script>
+</body>
+</html>
